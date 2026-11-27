@@ -1,0 +1,10 @@
+import { notFound } from 'next/navigation';
+import { needAdmin } from '../../../../lib/guard.js'; import { Users, Brands } from '../../../../lib/repo.js';
+import Nav from '../../../../components/Nav.js'; import { Page, Head } from '../../../../components/Ui.js'; import { Foot, Crumbs } from '../../../../components/Shell.js'; import { ChefDetail } from '../../../../components/Forms.js';
+export const dynamic = 'force-dynamic';
+export default async function P({ params }) { const u = await needAdmin(); const c = await Users.get(params.id); if (!c || c.role !== 'chef') notFound(); const brands = await Brands.find({}, { order: 'name asc' });
+  const mine = new Set(c.brandIds || []);
+  return <div><Nav user={u} active="/admin/chefs" /><Page eyebrow={`Chef account · ${c.email}`} title={c.name || c.email} sub="Read-only scope view; rates and costs hidden unless granted"><Crumbs items={[{ href: '/admin/chefs', label: '← Chefs' }, { label: c.name || c.email }]} />
+    <div className="grid md:grid-cols-2 gap-14"><section><Head left="Brand scope" right="Enforced server-side" />{brands.map(b => <div key={b.id} className="flex justify-between border-b border-rule py-3"><span>{b.name}</span><span className="micro">{mine.has(b.id) ? 'Assigned' : 'No access'}</span></div>)}<p className="text-sm text-mute mt-3">There is no all-brand default.</p></section>
+      <section><Head left="Permissions and actions" /><div className="flex justify-between border-b border-rule py-3"><span>Purchase rates and costs</span><span className="micro">{c.canSeeCosts ? 'Granted' : 'Hidden · grant per chef'}</span></div><div className="flex justify-between border-b border-rule py-3"><span>Recipes and methods</span><span className="micro">Read-only</span></div><p className="text-sm text-mute my-3">Methods, plating and photos are written by admins; nothing here lets a chef edit a recipe.</p>
+        <ChefDetail chef={{ id: c.id, brandIds: c.brandIds || [], canSeeCosts: !!c.canSeeCosts, active: c.active }} brands={brands} /></section></div></Page><Foot /></div>; }

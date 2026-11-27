@@ -1,0 +1,1 @@
+export default function Loading() { return <main className="max-w-6xl mx-auto px-6 py-16 animate-pulse"><div className="h-3 w-24 bg-rule mb-4" /><div className="h-14 w-2/3 bg-rule mb-10" />{[0,1,2,3,4].map(i => <div key={i} className="h-12 border-b border-rule" />)}</main>; }

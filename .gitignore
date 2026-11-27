@@ -1,0 +1,13 @@
+node_modules
+.next
+.env
+.env.local
+.data
+.next-dev
+.env*
+!.env.example
+*.pem
+*.key
+.adminpw
+.dbpw
+*.log
