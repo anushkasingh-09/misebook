@@ -6,7 +6,7 @@ export async function api(url, method, body) {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.issues ? j.issues.join('; ') : j.error) || 'Request failed'); return j;
 }
 const inp = 'w-full border-b border-rule bg-transparent py-2 outline-none focus:border-ink';
-export function DishEditor({ dish, brands, categories }) {
+export function DishEditor({ dish, brands, categories, photos }) {
   const [d, setD] = useState(dish); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const set = (k, v) => setD({ ...d, [k]: v });
   const setLine = (i, k, v) => set('lines', d.lines.map((l, j) => (j === i ? { ...l, [k]: v } : l)));
@@ -27,7 +27,7 @@ export function DishEditor({ dish, brands, categories }) {
     <div className="flex items-center gap-4 mt-10 border-t border-rule pt-6"><button disabled={busy} onClick={() => save()} className="border border-ink px-5 py-2">Save {d.status}</button>
       {d.status !== 'published' ? <button disabled={busy} onClick={() => save('published')} className="bg-signal text-white px-5 py-2">Publish</button> : <button disabled={busy} onClick={() => save('draft')} className="border border-rule px-5 py-2 text-mute">Unpublish</button>}
       {d.id && <button className="text-mute ml-auto" onClick={async () => { if (confirm('Delete this dish?')) { await api(`/api/admin/dishes/${d.id}`, 'DELETE'); location.href = '/admin/dishes'; } }}>Delete</button>}
-      <span role="status" className="text-sm text-mute">{msg}</span></div></div><aside><div className="micro border-b border-ink pb-1 text-ink">Publishing checklist</div><ul className="text-sm">{[['Name the dish', !!(d.name && d.name.trim() && !/^untitled/i.test(d.name))], ['Add at least one ingredient', d.lines.some(l => l.name)], ['Method and plating optional', true]].map(([t, ok]) => <li key={t} className="py-3 border-b border-rule flex gap-2"><i className={`mt-1.5 w-1.5 h-1.5 rounded-full ${ok ? 'bg-signal' : 'bg-rule'}`} />{t}</li>)}</ul><p className="micro mt-3">Publish unlocks when the required lines are filled. {d.status === 'published' ? 'Published · visible to chefs' : 'Draft · hidden from chefs'}</p></aside></div>);
+      <span role="status" className="text-sm text-mute">{msg}</span></div></div><aside><div className="micro border-b border-ink pb-1 text-ink">Publishing checklist</div><ul className="text-sm">{[['Name the dish', !!(d.name && d.name.trim() && !/^untitled/i.test(d.name))], ['Add at least one ingredient', d.lines.some(l => l.name)], ['Method and plating optional', true]].map(([t, ok]) => <li key={t} className="py-3 border-b border-rule flex gap-2"><i className={`mt-1.5 w-1.5 h-1.5 rounded-full ${ok ? 'bg-signal' : 'bg-rule'}`} />{t}</li>)}</ul><p className="micro mt-3">Publish unlocks when the required lines are filled. {d.status === 'published' ? 'Published · visible to chefs' : 'Draft · hidden from chefs'}</p>{d.id && <Photos dishId={d.id} photos={photos || []} />}</aside></div>);
 }
 export function IngredientEditor({ ing }) {
   const [d, setD] = useState({ purchaseUnit: ing.purchaseUnit ?? '', packSize: ing.packSize ?? '', rate: ing.rate ?? '', yieldPct: ing.yieldPct ?? '', basis: ing.basis }); const [msg, setMsg] = useState('');
@@ -85,11 +85,11 @@ export function Resolve({ id, state }) { return <button className="micro underli
 export function Photos({ dishId, photos }) {
   const [url, setUrl] = useState(''), [source, setSource] = useState(''), [kind, setKind] = useState('reference'), [msg, setMsg] = useState('');
   const act = async (photoId, state) => { await api(`/api/admin/dishes/${dishId}/photos`, 'PUT', { photoId, state }); location.reload(); };
-  return (<div className="max-w-3xl mt-12 border-t border-rule pt-6"><div className="micro mb-3">Photos (visible to chefs only after you confirm)</div>
+  return (<div className="mt-10"><div className="micro mb-3 border-b border-ink pb-1 text-ink">Photo references (visible to chefs only after you confirm)</div>
     <button className="border border-ink px-3 py-1 mb-3" onClick={async () => { const r = await api(`/api/admin/dishes/${dishId}/photo-search`, 'POST', {}); if (r && r.configured === false) setMsg(r.message); else location.reload(); }}>Find reference photos on Google</button>
     {photos.map(p => <div key={p.id} className="flex gap-4 items-center border-b border-rule py-2"><img src={p.url} alt="" className="w-16 h-16 object-cover" /><div className="flex-1 text-sm"><div>{p.kind === 'ai_concept' ? 'AI-generated plating concept' : p.kind === 'kitchen' ? 'Kitchen photo' : 'Reference photo'} · {p.source}</div><div className="micro">{p.state}</div></div>
       {p.state !== 'confirmed' && <button className="micro underline" onClick={() => act(p.id, 'confirmed')}>Confirm</button>}{p.state !== 'rejected' && <button className="micro underline text-mute" onClick={() => act(p.id, 'rejected')}>Reject</button>}</div>)}
-    <div className="grid grid-cols-[1fr_1fr_130px_90px] gap-3 mt-4"><input className={inp} placeholder="Image URL (https)" value={url} onChange={e => setUrl(e.target.value)} /><input className={inp} placeholder="Source / credit" value={source} onChange={e => setSource(e.target.value)} />
+    <div className="grid grid-cols-2 gap-3 mt-4"><input className={inp} placeholder="Image URL (https)" value={url} onChange={e => setUrl(e.target.value)} /><input className={inp} placeholder="Source / credit" value={source} onChange={e => setSource(e.target.value)} />
       <select className={inp} value={kind} onChange={e => setKind(e.target.value)}><option value="reference">Reference</option><option value="kitchen">Kitchen photo</option><option value="ai_concept">AI concept</option></select>
       <button className="border border-ink" onClick={async () => { try { await api(`/api/admin/dishes/${dishId}/photos`, 'POST', { url, source, kind }); location.reload(); } catch (e) { setMsg(e.message); } }}>Add</button></div><p className="text-sm text-signal mt-2">{msg}</p></div>);
 }

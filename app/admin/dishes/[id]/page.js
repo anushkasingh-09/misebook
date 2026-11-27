@@ -6,4 +6,4 @@ import Nav from '../../../../components/Nav.js'; import { Page } from '../../../
 export const dynamic = 'force-dynamic';
 export default async function P({ params }) { const u = await needAdmin(); const d = await Dishes.get(params.id); if (!d) notFound();
   const brands = await Brands.find({}, { order: 'name asc' }); const categories = await Categories.find({});
-  return <div><Nav user={u} active="/admin/dishes" /><Page eyebrow={d.status} title={d.name}><DishEditor dish={{ id: d.id, name: d.name, brandId: d.brandId, categoryId: d.categoryId || '', status: d.status, lines: d.lines || [], steps: d.steps || [] }} brands={brands} categories={categories} /><Photos dishId={d.id} photos={d.photos || []} /></Page></div>; }
+  return <div><Nav user={u} active="/admin/dishes" /><Page eyebrow={d.status} title={d.name}><DishEditor dish={{ id: d.id, name: d.name, brandId: d.brandId, categoryId: d.categoryId || '', status: d.status, lines: d.lines || [], steps: d.steps || [] }} brands={brands} categories={categories} photos={d.photos || []} /></Page></div>; }
