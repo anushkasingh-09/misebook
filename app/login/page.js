@@ -14,7 +14,7 @@ export default function Login() {
       <img src="/img/login.jpg" alt="Illustrative kitchen photo" className="w-full max-w-md opacity-90"/>
     </section>
     <section className="flex items-center p-10 md:p-16"><form method="post" action="/api/auth/login" onSubmit={submit} className="w-full max-w-sm">
-      <div className="micro mb-3">Sign in</div><h2 className="text-3xl font-semibold mb-8">Welcome back</h2>
+      <h2 className="text-3xl font-semibold mb-8">Sign in</h2>
       <label className="micro block mb-1">Email</label><input name="email" type="email" autoCapitalize="none" autoCorrect="off" autoComplete="username" required className="w-full border-b border-rule bg-transparent py-2 mb-6 outline-none focus:border-ink"/>
       <label className="micro block mb-1">Password</label><input name="password" type="password" autoCapitalize="none" autoComplete="current-password" required className="w-full border-b border-rule bg-transparent py-2 mb-6 outline-none focus:border-ink"/>
       {err && <p role="alert" className="bg-[#FBE9E2] text-signal text-sm px-3 py-2 mb-5">{err === 'Email or password is incorrect.' ? "That email and password don't match. Try again or reset your password." : err}</p>}

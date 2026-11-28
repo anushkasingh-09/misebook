@@ -11,7 +11,7 @@ export default function HomeSearch({ brands, cats, dishes, resume }) {
     <div className="micro mb-2">Search the book</div>
     <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Search dishes, ingredients, sauces..." className="w-full border-b-2 border-ink bg-transparent text-2xl py-3 outline-none" />
     <div className="mt-4"><button className={chip(!brand)} onClick={() => { setBrand(''); setCat(''); }}>All</button>{brands.map(b => <button key={b.id} className={chip(brand === b.id)} onClick={() => { setBrand(b.id); setCat(''); }}>{b.name}</button>)}
-      {brand && cats.filter(c => c.brandId === brand).map(c => <button key={c.id} className={chip(cat === c.id)} onClick={() => setCat(cat === c.id ? '' : c.id)}>{c.name}</button>)}</div>
+      {cats.filter(c => !brand || c.brandId === brand).map(c => <button key={c.id} className={chip(cat === c.id)} onClick={() => setCat(cat === c.id ? '' : c.id)}>{c.name}</button>)}</div>
     {resume && !t && <a href={`/service/${resume.id}`} className="flex justify-between items-center mt-8 border border-rule p-4 hover:bg-white"><span><span className="micro block">Continue cooking</span><span className="text-xl">{resume.name}</span></span><span className="micro text-signal">Resume →</span></a>}
     {hits.length === 0 && <div className="mt-14"><h2 className="text-3xl font-semibold">No results for “{q}”</h2><p className="text-mute mt-2 max-w-md">Check the spelling, or search an ingredient or a sauce. Only dishes in your assigned brands are searched.</p>
       {closest.length > 0 && <div className="mt-8"><div className="micro mb-2">Closest matches</div><ul className="border-t border-rule max-w-lg">{closest.map(d => <Row key={d.id} d={d} />)}</ul></div>}</div>}

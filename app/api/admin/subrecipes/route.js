@@ -4,7 +4,7 @@ import { SubRecipes } from '../../../../lib/repo.js';
 import { lineSchema, nameKey } from '../../../../lib/h.js';
 import { audit } from '../../../../lib/auth.js';
 import { findCycles } from '../../../../lib/importer.js';
-export const subSchema = z.object({ name: z.string().trim().min(1).max(200), brandId: z.string().uuid().nullable().optional(), lines: z.array(lineSchema).max(200).default([]), steps: z.array(z.object({ text: z.string().trim().min(1).max(2000) })).max(100).default([]) });
+export const subSchema = z.object({ name: z.string().trim().min(1).max(200), brandId: z.string().uuid().nullable().optional(), yieldQty: z.union([z.number(), z.string(), z.null()]).optional().transform((v) => (v === '' || v == null ? null : Number(v))).refine((v) => v == null || (Number.isFinite(v) && v >= 0), 'Must be a number'), yieldUnit: z.string().trim().max(20).nullable().optional(), lines: z.array(lineSchema).max(200).default([]), steps: z.array(z.object({ text: z.string().trim().min(1).max(2000) })).max(100).default([]) });
 export async function checkCycles(candidate, excludeId) {
   const all = (await SubRecipes.find({})).filter((s) => s.id !== excludeId).map((s) => ({ nameKey: s.nameKey, lines: s.lines || [] }));
   all.push({ nameKey: candidate.nameKey, lines: candidate.lines });

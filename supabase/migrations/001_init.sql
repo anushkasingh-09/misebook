@@ -90,3 +90,6 @@ alter table users enable row level security; alter table brands enable row level
 alter table ingredients enable row level security; alter table sub_recipes enable row level security; alter table dishes enable row level security;
 alter table chef_tests enable row level security; alter table import_logs enable row level security; alter table review_items enable row level security;
 alter table reset_tokens enable row level security; alter table audit_logs enable row level security; alter table rate_limits enable row level security;
+
+alter table sub_recipes add column if not exists yield_qty numeric;
+alter table sub_recipes add column if not exists yield_unit text;

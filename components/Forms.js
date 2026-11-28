@@ -11,10 +11,10 @@ export function DishEditor({ dish, brands, categories, photos }) {
   const set = (k, v) => setD({ ...d, [k]: v });
   const setLine = (i, k, v) => set('lines', d.lines.map((l, j) => (j === i ? { ...l, [k]: v } : l)));
   async function save(status) { setBusy(true); setMsg('');
-    try { const body = { name: d.name, brandId: d.brandId, categoryId: d.categoryId || null, status: status || d.status, lines: d.lines.filter(l => l.name), steps: d.steps.filter(s => s.text) };
+    try { const body = { name: d.name, brandId: d.brandId, categoryId: d.categoryId || null, status: status || d.status, lines: d.lines.filter(l => l.name), steps: d.steps.filter(s => s.text), plating: { notes: (d.plating?.notes || '').trim() } };
       if (d.id) { await api(`/api/admin/dishes/${d.id}`, 'PUT', body); setMsg('Saved'); if (status) setD({ ...d, status }); } else { const r = await api('/api/admin/dishes', 'POST', body); location.href = `/admin/dishes/${r.id}`; } }
     catch (e) { setMsg(e.message); } setBusy(false); }
-  return (<div className="grid md:grid-cols-[1.5fr_1fr] gap-14"><div>
+  return (<div className="grid md:grid-cols-[1.5fr_1fr] gap-14"><div><div className="flex justify-end items-center gap-5 mb-6 -mt-2"><span className="micro">{d.status === 'published' ? 'Published' : 'Draft · hidden from chefs'}</span><button disabled={busy} onClick={() => save()} className="text-sm">{d.status === 'published' ? 'Save' : 'Save draft'}</button>{d.status !== 'published' ? <button disabled={busy} onClick={() => save('published')} className="bg-signal text-white px-5 py-2 text-sm">Publish</button> : <button disabled={busy} onClick={() => save('draft')} className="border border-rule text-mute px-4 py-2 text-sm">Unpublish</button>}</div>
     <label className="micro">Name</label><input className={inp + ' text-3xl mb-6'} value={d.name} onChange={e => set('name', e.target.value)} />
     <div className="grid grid-cols-2 gap-6 mb-8"><div><label className="micro">Brand</label><select className={inp} value={d.brandId} onChange={e => set('brandId', e.target.value)}>{brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
       <div><label className="micro">Category</label><select className={inp} value={d.categoryId || ''} onChange={e => set('categoryId', e.target.value)}><option value="">None</option>{categories.filter(c => c.brandId === d.brandId).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div></div>
@@ -24,6 +24,8 @@ export function DishEditor({ dish, brands, categories, photos }) {
     <div className="micro mb-2">Method</div>
     {d.steps.map((s, i) => <div key={i} className="flex gap-3 mb-1"><span className="micro pt-3">{String(i + 1).padStart(2, '0')}</span><textarea className={inp + ' flex-1'} rows={2} value={s.text} onChange={e => set('steps', d.steps.map((x, j) => (j === i ? { text: e.target.value } : x)))} /><button className="text-mute" onClick={() => set('steps', d.steps.filter((_, j) => j !== i))}>×</button></div>)}
     <button className="micro mt-2 underline" onClick={() => set('steps', [...d.steps, { text: '' }])}>+ Add step</button>
+    <div className="micro mt-8 mb-2">Plating notes (chef-authored, not from the source recipe)</div>
+    <textarea className={inp + ' w-full'} rows={3} value={d.plating?.notes || ''} onChange={e => set('plating', { notes: e.target.value })} />
     <div className="flex items-center gap-4 mt-10 border-t border-rule pt-6"><button disabled={busy} onClick={() => save()} className="border border-ink px-5 py-2">Save {d.status}</button>
       {d.status !== 'published' ? <button disabled={busy} onClick={() => save('published')} className="bg-signal text-white px-5 py-2">Publish</button> : <button disabled={busy} onClick={() => save('draft')} className="border border-rule px-5 py-2 text-mute">Unpublish</button>}
       {d.id && <button className="text-mute ml-auto" onClick={async () => { if (confirm('Delete this dish?')) { await api(`/api/admin/dishes/${d.id}`, 'DELETE'); location.href = '/admin/dishes'; } }}>Delete</button>}
@@ -52,10 +54,12 @@ export function SubEditor({ sub, brands }) {
   const [d, setD] = useState(sub); const [msg, setMsg] = useState('');
   const set = (k, v) => setD({ ...d, [k]: v });
   const setLine = (i, k, v) => set('lines', d.lines.map((l, j) => (j === i ? { ...l, [k]: v } : l)));
-  async function save() { setMsg(''); try { const body = { name: d.name, brandId: d.brandId || null, lines: d.lines.filter(l => l.name), steps: d.steps.filter(s => s.text) };
+  async function save() { setMsg(''); try { const body = { name: d.name, brandId: d.brandId || null, yieldQty: d.yieldQty === '' ? null : d.yieldQty, yieldUnit: d.yieldUnit || null, lines: d.lines.filter(l => l.name), steps: d.steps.filter(s => s.text) };
     if (d.id) { await api(`/api/admin/subrecipes/${d.id}`, 'PUT', body); setMsg('Saved'); } else { const r = await api('/api/admin/subrecipes', 'POST', body); location.href = `/admin/subrecipes/${r.id}`; } } catch (e) { setMsg(e.message); } }
   return (<div className="grid md:grid-cols-[1.5fr_1fr] gap-14"><div><label className="micro">Name</label><input className={inp + ' text-3xl mb-6'} value={d.name} onChange={e => set('name', e.target.value)} />
     <label className="micro">Brand</label><select className={inp + ' mb-8'} value={d.brandId || ''} onChange={e => set('brandId', e.target.value)}><option value="">All brands</option>{brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
+    <div className="grid grid-cols-2 gap-6 mb-8"><div><label className="micro">Yield quantity</label><input className={inp} placeholder="blank if not recorded" value={d.yieldQty ?? ''} onChange={e => set('yieldQty', e.target.value)} /></div>
+      <div><label className="micro">Yield unit</label><input className={inp} placeholder="LTR, KG, PCS" value={d.yieldUnit || ''} onChange={e => set('yieldUnit', e.target.value)} /></div></div>
     <div className="micro mb-2">Ingredients (a line named like another sub-recipe nests it; loops are blocked)</div>
     {d.lines.map((l, i) => <div key={i} className="grid grid-cols-[1fr_90px_80px_30px] gap-3 mb-1"><input className={inp} value={l.name} onChange={e => setLine(i, 'name', e.target.value)} /><input className={inp} value={l.qty ?? ''} onChange={e => setLine(i, 'qty', e.target.value)} /><input className={inp} value={l.unit ?? ''} onChange={e => setLine(i, 'unit', e.target.value)} /><button className="text-mute" onClick={() => set('lines', d.lines.filter((_, j) => j !== i))}>×</button></div>)}
     <button className="micro mt-2 mb-8 underline" onClick={() => set('lines', [...d.lines, { name: '', qty: '', unit: '' }])}>+ Add ingredient</button>
@@ -92,4 +96,15 @@ export function Photos({ dishId, photos }) {
     <div className="grid grid-cols-2 gap-3 mt-4"><input className={inp} placeholder="Image URL (https)" value={url} onChange={e => setUrl(e.target.value)} /><input className={inp} placeholder="Source / credit" value={source} onChange={e => setSource(e.target.value)} />
       <select className={inp} value={kind} onChange={e => setKind(e.target.value)}><option value="reference">Reference</option><option value="kitchen">Kitchen photo</option><option value="ai_concept">AI concept</option></select>
       <button className="border border-ink" onClick={async () => { try { await api(`/api/admin/dishes/${dishId}/photos`, 'POST', { url, source, kind }); location.reload(); } catch (e) { setMsg(e.message); } }}>Add</button></div><p className="text-sm text-signal mt-2">{msg}</p></div>);
+}
+export function NewIngredient() {
+  const [d, setD] = useState({ name: '', purchaseUnit: '', packSize: '', rate: '', yieldPct: '', basis: 'unconfirmed' }); const [msg, setMsg] = useState('');
+  const set = (k, v) => setD({ ...d, [k]: v });
+  const f = (k, label, ph) => <div><label className="micro">{label}</label><input className={inp} placeholder={ph} value={d[k]} onChange={e => set(k, e.target.value)} /></div>;
+  async function save() { setMsg(''); try { const r = await api('/api/admin/ingredients', 'POST', { name: d.name, purchaseUnit: d.purchaseUnit || null, packSize: d.packSize, rate: d.rate, yieldPct: d.yieldPct, basis: d.basis }); location.href = `/admin/ingredients/${r.id}`; } catch (e) { setMsg(e.message); } }
+  return (<div className="max-w-xl"><div className="mb-8">{f('name', 'Name', 'as it should appear in the master list')}</div>
+    <div className="grid grid-cols-2 gap-6">{f('purchaseUnit', 'Purchase unit', 'KG, LTR, PCS')}{f('packSize', 'Pack size', 'blank if unknown')}{f('rate', 'Rate', 'blank if unknown')}{f('yieldPct', 'Yield (0 to 1)', 'e.g. 0.85')}</div>
+    <div className="mt-8"><label className="micro">Costing basis</label><select className={inp} value={d.basis} onChange={e => set('basis', e.target.value)}><option value="unconfirmed">Unconfirmed (costing off)</option><option value="per_pack">Per pack</option><option value="per_unit">Per unit</option></select>
+      <p className="text-sm text-mute mt-2">Costing stays off until you confirm the basis here. Blank values stay blank, never zero.</p></div>
+    <div className="flex items-center gap-4 mt-10 border-t border-rule pt-6"><button onClick={save} className="bg-signal text-white px-5 py-2">Save</button><span role="status" className="text-sm text-signal">{msg}</span></div></div>);
 }
