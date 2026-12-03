@@ -93,3 +93,6 @@ alter table reset_tokens enable row level security; alter table audit_logs enabl
 
 alter table sub_recipes add column if not exists yield_qty numeric;
 alter table sub_recipes add column if not exists yield_unit text;
+
+-- Outlet pass: each brand/outlet unlocks with a 4-digit pass (bcrypt hash). Null = no pass set, chefs stay locked out.
+alter table brands add column if not exists pin_hash text;
