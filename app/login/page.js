@@ -6,19 +6,29 @@ export default function Login() {
     const f = new FormData(ev.target);
     const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: f.get('email'), password: f.get('password') }) });
     if (r.ok) location.href = '/'; else { setErr((await r.json()).error || 'Sign in failed'); setBusy(false); } }
-  return (<main className="min-h-screen grid md:grid-cols-2">
-    <section className="bg-dark text-white p-10 md:p-16 flex flex-col justify-between">
-      <div className="text-xl font-semibold">MiseBook<span className="text-signal">.</span></div>
-      <div><h1 className="text-5xl md:text-6xl font-semibold leading-[1.02] tracking-tight">The book every kitchen cooks from<span className="text-signal">.</span></h1>
-        <p className="mt-6 text-white/60 max-w-md">Every dish, sub-recipe and ingredient, exactly as the kitchen writes it. Search once, cook from one source.</p></div>
-      <img src="/img/login.jpg" alt="Illustrative kitchen photo" className="w-full max-w-md opacity-90"/>
+  return (<main className="auth">
+    <section className="auth__media">
+      <img src="/img/login-hero.jpg" alt="A laid restaurant table" />
+      <div className="auth__scrim" />
+      <div className="auth__brand">MiseBook<span>.</span></div>
+      <div className="auth__copy">
+        <h1>The book every kitchen cooks from.</h1>
+        <p>Every dish, sub-recipe and ingredient, exactly as the kitchen writes it. Search once, cook from one source.</p>
+      </div>
     </section>
-    <section className="flex items-center p-10 md:p-16"><form method="post" action="/api/auth/login" onSubmit={submit} className="w-full max-w-sm">
-      <h2 className="text-3xl font-semibold mb-8">Sign in</h2>
-      <label className="micro block mb-1">Email</label><input name="email" type="email" autoCapitalize="none" autoCorrect="off" autoComplete="username" required className="w-full border-b border-rule bg-transparent py-2 mb-6 outline-none focus:border-ink"/>
-      <label className="micro block mb-1">Password</label><input name="password" type="password" autoCapitalize="none" autoComplete="current-password" required className="w-full border-b border-rule bg-transparent py-2 mb-6 outline-none focus:border-ink"/>
-      {err && <p role="alert" className="bg-[#FBE9E2] text-signal text-sm px-3 py-2 mb-5">{err === 'Email or password is incorrect.' ? "That email and password don't match. Try again or reset your password." : err}</p>}
-      <button disabled={busy} className="w-full bg-signal text-white py-3 font-medium">{busy ? 'Signing in…' : 'Sign in'}</button>
-      <p className="text-sm text-mute mt-6 flex justify-between"><span>Forgot your password?</span> <a href="/reset" className="text-signal">Reset it</a></p><p className="micro mt-10">Accounts are created by your admin. This sign-in is for chefs and admins only.</p>
-    </form></section></main>);
+    <section className="auth__panel">
+      <form method="post" action="/api/auth/login" onSubmit={submit} className="auth__card neu">
+        <div className="micro">Sign in</div>
+        <h2 className="mt-1 mb-7">Welcome back</h2>
+        <label className="micro auth__label" htmlFor="email">Email</label>
+        <input id="email" name="email" type="email" autoCapitalize="none" autoCorrect="off" autoComplete="username" required className="mb-5" />
+        <label className="micro auth__label" htmlFor="password">Password</label>
+        <input id="password" name="password" type="password" autoCapitalize="none" autoComplete="current-password" required className="mb-5" />
+        {err && <p role="alert" className="alert-warm text-sm mb-5">{err === 'Email or password is incorrect.' ? "That email and password don't match. Try again or reset your password." : err}</p>}
+        <button disabled={busy} className="btn btn-accent btn-lg w-full">{busy ? 'Signing in…' : 'Sign in'}</button>
+        <p className="text-sm text-mute mt-6 flex justify-between items-center"><span>Forgot your password?</span> <a href="/reset" className="text-signal font-medium">Reset it</a></p>
+        <p className="mt-8" style={{ fontSize: '12.5px', color: 'var(--ink-3)', lineHeight: 1.5 }}>Accounts are created by your admin. This sign-in is for chefs and admins only.</p>
+      </form>
+    </section>
+  </main>);
 }

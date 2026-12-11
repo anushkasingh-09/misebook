@@ -1,1 +1,7 @@
-export default function Loading() { return <main className="max-w-6xl mx-auto px-6 py-16 animate-pulse"><div className="h-3 w-24 bg-rule mb-4" /><div className="h-14 w-2/3 bg-rule mb-10" />{[0,1,2,3,4].map(i => <div key={i} className="h-12 border-b border-rule" />)}</main>; }
+export default function Loading() {
+  return (<main className="sheet animate-pulse">
+    <div className="micro">Loading</div>
+    <div className="h-10 w-2/3 rounded-2xl bg-[#DDE4ED] mt-3 mb-8" />
+    {[0, 1, 2, 3, 4].map(i => <div key={i} className="h-14 rounded-2xl bg-[#E4EAF2] mb-2" />)}
+  </main>);
+}

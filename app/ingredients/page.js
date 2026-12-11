@@ -11,11 +11,19 @@ export default async function Page({ searchParams }) {
   const all = (await Ingredients.find({}, { order: 'name asc' })).filter(i => used.has(i.name.toLowerCase()));
   const items = all.filter(i => !q || i.name.toLowerCase().includes(q));
   const groups = {}; for (const i of items) (groups[i.section || 'Other'] ||= []).push(i);
-  return (<div><Nav user={u} active="/ingredients" /><main className="max-w-6xl mx-auto px-6 py-10">
-    <div className="micro">Ingredient library</div><h1 className="text-5xl font-semibold mt-2 mb-6">Ingredients<span className="text-signal">.</span></h1>
-    <form><input name="q" defaultValue={searchParams?.q || ''} placeholder="Search ingredients..." className="w-full border-b-2 border-ink bg-transparent text-xl py-2 outline-none" /></form>
-    <p className="micro mt-3">{items.length} ingredients · used in your assigned brands</p>
-    {Object.entries(groups).map(([g, list]) => <section key={g} className="mt-8"><div className="flex justify-between micro border-b border-ink pb-1"><span className="text-ink">{g}</span><span>{list.length}</span></div>
-      <ul>{list.map(i => <li key={i.id} className="border-b border-rule"><a href={`/ingredients/${i.id}`} className="flex justify-between py-3 hover:bg-white"><span className="text-lg">{i.name}</span><span className="micro">Used in {used.get(i.name.toLowerCase())} dishes</span></a></li>)}</ul></section>)}
-    {!items.length && <p className="text-mute mt-10">No ingredients match.</p>}</main><Foot note={all.some(i => i.isSample) ? 'Sample data' : ''} /></div>);
+  return (<div><Nav user={u} active="/ingredients" /><main className="sheet">
+    <header className="page-head"><div><div className="micro">Ingredient library</div><h1 className="page-title">Ingredients.</h1>
+      <p className="page-sub">{items.length} ingredients · used in your assigned brands</p></div></header>
+    <form className="mt-7"><input name="q" defaultValue={searchParams?.q || ''} placeholder="Search ingredients…" aria-label="Search ingredients" className="search-input" /></form>
+    {Object.entries(groups).map(([g, list]) => (
+      <section key={g} className="mt-8">
+        <div className="sec-head"><span>{g}</span><span>{list.length}</span></div>
+        <ul className="list-clean">{list.map(i => (
+          <li key={i.id}><a href={`/ingredients/${i.id}`} className="rowlink">
+            <span style={{ fontSize: '1.05rem', fontWeight: 550 }}>{i.name}</span>
+            <span className="micro">Used in {used.get(i.name.toLowerCase())} dishes</span>
+          </a></li>))}</ul>
+      </section>))}
+    {!items.length && <div className="panel mt-8"><div className="micro">No matches</div><p className="mt-2">No ingredients match that search.</p></div>}
+  </main><Foot note={all.some(i => i.isSample) ? 'Sample data' : 'MiseBook'} /></div>);
 }

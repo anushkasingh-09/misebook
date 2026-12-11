@@ -1,1 +1,10 @@
-export default function NotFound() { return <main className="min-h-screen flex items-center justify-center p-8"><div><div className="micro">404</div><h1 className="text-5xl font-semibold mt-2">Not found<span className="text-signal">.</span></h1><p className="text-mute mt-4">That page doesn't exist, or you don't have access to it.</p><a href="/" className="underline mt-6 inline-block">Back to the book</a></div></main>; }
+export default function NotFound() {
+  return (<main className="sheet" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center' }}>
+    <div>
+      <div className="micro">404</div>
+      <h1 className="page-title mt-2">Not found.</h1>
+      <p className="page-sub">That page does not exist, or you do not have access to it.</p>
+      <a href="/" className="btn btn-accent mt-6">Back to the book</a>
+    </div>
+  </main>);
+}
