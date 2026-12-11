@@ -311,6 +311,7 @@ input[type=checkbox]{ width:18px; height:18px; accent-color:var(--accent); verti
   color:var(--ink); background:linear-gradient(180deg,#E3E9F1,#EDF1F7);
   box-shadow:var(--inset-sm);
 }
+.chip:active{ color:var(--ink); background:linear-gradient(180deg,#E3E9F1,#EDF1F7); box-shadow:var(--inset-sm); transform:translateY(1px) }
 .chip.is-active::before{ content:''; width:7px; height:7px; border-radius:999px; background:var(--accent) }
 
 .dish-row{
@@ -410,13 +411,14 @@ input[type=checkbox]{ width:18px; height:18px; accent-color:var(--accent); verti
 
 /* --- misc ------------------------------------------------------- */
 .alert-warm{ background:#FBEADF; border-left:4px solid var(--accent); color:#5A2410; padding:12px 14px; border-radius:0 12px 12px 0 }
-.foot{ max-width:1180px; margin:0 auto; padding:20px 22px 34px; display:flex; justify-content:space-between; gap:12px;
+.foot{ max-width:1180px; margin:0 auto; padding:20px 22px 34px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 12px;
   font-family:var(--font-mono),monospace; font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-3) }
 .crumbs{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:16px }
 .crumbs a,.crumbs span{ font-family:var(--font-mono),monospace; font-size:11px; letter-spacing:.13em; text-transform:uppercase; font-weight:600; color:var(--ink-3); text-decoration:none }
 .crumbs a:hover{ color:var(--accent-ink) }
 .crumbs em{ color:rgba(78,90,107,.5); font-style:normal }
 
+@media (max-width:640px){ .foot{ flex-direction:column; gap:6px } }
 @media (prefers-reduced-motion:reduce){
   *{ transition:none !important; animation:none !important }
   html{ scroll-behavior:auto }
