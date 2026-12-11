@@ -20,7 +20,7 @@ export default function HomeSearch({ brands, cats, dishes, resume }) {
   return (<div>
     <div className="micro mb-2">Search the book</div>
     <div className="search-well">
-      <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Search dishes, ingredients, sauces…" aria-label="Search dishes, ingredients and sauces" className="search-input" />
+      <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Search dishes, sauces…" aria-label="Search dishes, ingredients and sauces" className="search-input" />
     </div>
     <div className="mt-4">
       <button className={`chip${!brand && !cat ? ' is-active' : ''}`} aria-pressed={!brand && !cat} onClick={() => { setBrand(''); setCat(''); }}>All</button>
